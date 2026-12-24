@@ -4,6 +4,14 @@
 *.ap_
 *.aab
 
+# 本地打包的发布 APK（例如 ESP32-Wireless-Observer-v3.0.apk）不上传
+ESP32-Wireless-Observer*.apk
+
+# 本地临时构建、下载缓存与测试输出
+临时文件/
+__pycache__/
+*.pyc
+
 # Files for the ART/Dalvik VM
 *.dex
 
