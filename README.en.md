@@ -4,6 +4,12 @@
 
 An open-source, read-only 2.4 GHz Wi-Fi diagnostics tool based on **DFRobot FireBeetle 2 ESP32-S3 (N16R8)**. The ESP32-S3 scans nearby hotspots and passively observes management-frame metadata on a selected channel. An Android phone receives the results over BLE GATT and performs analysis, comparison, replay, and export locally.
 
+## Source hosting and mirror
+
+- Primary repository (Gitee): <https://gitee.com/ww95z6/esp32-s3-wireless-observer>
+- GitHub mirror: <https://github.com/ww95z6/esp32-s3-wireless-observer>
+- Development commits land on Gitee `master`. GitHub `main` is fast-forwarded every 15 minutes by the in-repository [GitHub Actions sync workflow](.github/workflows/sync-from-gitee.yml) and can also be triggered manually from the Actions tab. It updates only when fast-forward is safe and never overwrites GitHub-only commits or force-pushes on divergence.
+
 > **Current version: firmware 3.0.0 / Android 3.0 (versionCode 3)**
 >
 > This project **only reads** management-frame metadata broadcast over the air. It **does not** connect to routers, create hotspots, inject or forge 802.11 frames, or crack or decrypt traffic.
@@ -55,6 +61,8 @@ An open-source, read-only 2.4 GHz Wi-Fi diagnostics tool based on **DFRobot Fire
 │   ├── build_android.py            # Offline APK build and release signing without Gradle/AndroidX
 │   ├── run_tests.py                # Java engine tests + Python export artifact validation
 │   └── verify_release.py           # Static APK release verification
+├── .github/
+│   └── workflows/sync-from-gitee.yml # Gitee master → GitHub main auto-sync
 ├── LICENSE                         # Mulan Permissive Software License v2
 └── .gitignore
 ```

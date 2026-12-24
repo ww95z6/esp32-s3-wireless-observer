@@ -1,0 +1,63 @@
+# Copyright (c) 2026 Ww95z6
+# Licensed under Mulan PSL v2.
+#
+# Mirror Gitee master to GitHub main by fast-forward only.
+
+name: Sync from Gitee
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gitee-to-github
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out GitHub main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Fetch Gitee master
+        run: |
+          git remote add gitee https://gitee.com/ww95z6/esp32-s3-wireless-observer.git
+          git fetch --no-tags gitee master
+
+      - name: Fast-forward main to Gitee master
+        shell: bash
+        run: |
+          set -euo pipefail
+          gitee_sha="$(git rev-parse FETCH_HEAD)"
+          main_sha="$(git rev-parse HEAD)"
+
+          if [ "$gitee_sha" = "$main_sha" ]; then
+            echo "Already up to date: $main_sha"
+            exit 0
+          fi
+
+          if git merge-base --is-ancestor "$main_sha" "$gitee_sha"; then
+            git push origin "$gitee_sha:refs/heads/main"
+            echo "Fast-forwarded main to $gitee_sha"
+          elif git merge-base --is-ancestor "$gitee_sha" "$main_sha"; then
+            echo "GitHub main is ahead of Gitee; keeping GitHub history unchanged."
+          else
+            echo "::error::GitHub main and Gitee master diverged; refusing to force-push."
+            echo "GitHub-only commits:"
+            git log --oneline -20 "$gitee_sha..$main_sha"
+            echo "Gitee-only commits:"
+            git log --oneline -20 "$main_sha..$gitee_sha"
+            exit 1
+          fi

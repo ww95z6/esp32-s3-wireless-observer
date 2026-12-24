@@ -4,6 +4,12 @@
 
 基于 **DFRobot FireBeetle 2 ESP32-S3（N16R8）** 的只读式 2.4 GHz Wi-Fi 环境诊断工具。ESP32-S3 扫描附近热点，并在指定信道上被动观察管理帧元数据；Android 手机通过 BLE GATT 接收结果，在本地完成分析、对比、回放和导出。
 
+## 代码托管与同步
+
+- Gitee 主仓库：<https://gitee.com/ww95z6/esp32-s3-wireless-observer>
+- GitHub 镜像：<https://github.com/ww95z6/esp32-s3-wireless-observer>
+- 开发提交以 Gitee `master` 为准。GitHub 的 `main` 由仓库内的 [GitHub Actions 同步工作流](.github/workflows/sync-from-gitee.yml) 每 15 分钟自动快进同步，也可在 Actions 页面手动触发；只有在快进安全时才会更新，不会覆盖 GitHub 独有的提交，也不会在分支分叉时强制推送。
+
 > **当前版本：固件 3.0.0 / Android 3.0（versionCode 3）**
 >
 > 本项目**只读取**空口广播的管理帧元数据，**不会**连接路由器、建立热点、注入或伪造 802.11 帧、破解或解密流量。
@@ -55,6 +61,8 @@
 │   ├── build_android.py            # 无 Gradle/AndroidX 的离线 APK 构建与正式签名
 │   ├── run_tests.py                # Java 引擎测试 + Python 导出产物校验
 │   └── verify_release.py           # APK 静态交付核验
+├── .github/
+│   └── workflows/sync-from-gitee.yml # Gitee master → GitHub main 自动同步
 ├── LICENSE                         # 木兰宽松许可证，第 2 版
 └── .gitignore
 ```
