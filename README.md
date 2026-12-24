@@ -1,5 +1,7 @@
 # ESP32-S3 Wireless Observer（无线观察）
 
+[简体中文](README.md) | [English](README.en.md)
+
 基于 **DFRobot FireBeetle 2 ESP32-S3（N16R8）** 的只读式 2.4 GHz Wi-Fi 环境诊断工具。ESP32-S3 扫描附近热点，并在指定信道上被动观察管理帧元数据；Android 手机通过 BLE GATT 接收结果，在本地完成分析、对比、回放和导出。
 
 > **当前版本：固件 3.0.0 / Android 3.0（versionCode 3）**
@@ -7,7 +9,7 @@
 > 本项目**只读取**空口广播的管理帧元数据，**不会**连接路由器、建立热点、注入或伪造 802.11 帧、破解或解密流量。
 
 > [!IMPORTANT]
-> **验证边界**：当前交付已完成固件编译、Android 编译与正式签名、纯 Java 引擎测试、导出产物测试及 APK 静态核验；**尚未在本仓库的 ESP32-S3 板卡和 Android 真机上完成端到端实测**。BLE 搜索与连接、实际抓帧数量、轮扫效果、各 Android 版本行为、分享面板兼容性仍需实物验证，详见[验证状态](#验证状态)。
+> **验证状态**：固件编译、Android 构建与发布签名、自动化测试及 APK 静态核验均已通过；项目实机测试也已完成，未发现问题。具体结论与未单独覆盖的项目见[验证状态](#验证状态)。
 
 ## 功能概览
 
@@ -27,7 +29,7 @@
 | 热点检索和画像 | 按 SSID / BSSID / 地址关键词搜索，按信道、最低 RSSI、认证类型筛选，按信号/信道等排序；根据被动安全 IE 给出能力位图与启发式提示 |
 | 管理帧详情 | 管理帧类型、原因码、Action 类别、标志位等的可读说明；按类型、最低 RSSI、关键词筛选，按时间/RSSI 排序 |
 | 实时统计 | 单信道/轮扫模式、每信道计数、速率、关键帧频率、关键帧发送方排行、告警与事件丢弃提示 |
-| 跨扫描与变化 | 选择两条历史扫描进行快照对比；汇总本机历史趋势（出现/消失、信道与安全属性变化） |
+| 跨扫描与变化 | 选择两条历史扫描进行快照对比；汇总历史记录趋势（出现/消失、信道与安全属性变化） |
 | 回放 | 对历史观察记录拖动时间滑块，回看截至该时刻已经出现的关键管理帧；基于已记录样本，不是完整空口录包 |
 | 设备诊断 | 通过只追加在 V3 的 `D` 命令获取只读快照（堆、PSRAM、复位、计数、MTU/队列等），不含口令、SSID、地址或 BLE 载荷 |
 | 隐私导出 | 离线 HTML（内嵌 CSS、无脚本、无外部链接）、CSV（UTF-8 BOM）、JSON 结构化数据；隐私选项仅作用于本次导出 |
@@ -37,8 +39,7 @@
 ```text
 .
 ├── esp32s3_wifi_observer/
-│   ├── esp32s3_wifi_observer.ino   # 固件源码（Arduino ESP32 核心）
-│   └── build/                      # 由构建脚本归档的编译产物
+│   └── esp32s3_wifi_observer.ino   # 固件源码（Arduino ESP32 核心）
 ├── 安卓App-无线观察/
 │   ├── AndroidManifest.xml
 │   ├── java/top/ww95z6/observer/
@@ -54,12 +55,11 @@
 │   ├── build_android.py            # 无 Gradle/AndroidX 的离线 APK 构建与正式签名
 │   ├── run_tests.py                # Java 引擎测试 + Python 导出产物校验
 │   └── verify_release.py           # APK 静态交付核验
-├── ESP32-Wireless-Observer-v3.0.apk # 当前交付 APK（本地构建产物）
 ├── LICENSE                         # 木兰宽松许可证，第 2 版
 └── .gitignore
 ```
 
-说明：`.gitignore` 忽略 `*.apk`、`build/`、`临时文件/` 等生成物，因此本地生成的 APK 与固件编译目录不应提交进 Git；当前工作区保留了最终编译产物供本机核验，发布时可把 APK 或固件产物作为附件上传到代码托管平台的 Releases。旧版 `ESP32-Wireless-Observer-v2.0.apk` 仅作为本地归档。
+说明：`*.apk`、`build/`、`临时文件/` 等生成物已被 `.gitignore` 排除，不纳入版本控制。发布版本可从仓库 Releases 获取，或按[从源码构建](#从源码构建)自行生成。
 
 ## 硬件与软件环境
 
@@ -70,9 +70,9 @@
 - 支持 BLE 的 Android 7.0（API 24）及以上手机。
 - 不需要摄像头、额外传感器或外接射频器件；本固件与摄像头图传项目无关，请勿混烧。
 
-### 实测构建环境
+### 已验证的构建环境
 
-| 组件 | 构建时使用的环境 |
+| 组件 | 版本或配置 |
 | --- | --- |
 | Arduino ESP32 核心 | 3.3.10-cn（`esp32:esp32`，含 BLE、WiFi 库） |
 | 开发板选型 | DFRobot Firebeetle 2 ESP32-S3 |
@@ -81,7 +81,7 @@
 | JDK | Eclipse Temurin/Adoptium 21 |
 | Android Build-Tools | 36.0.0：`aapt2`、`d8`、`zipalign`、`apksigner`、`core-lambda-stubs.jar` |
 | Android SDK Platform | API 36 的 `android.jar`（编译 SDK 36，`targetSdkVersion` 仍为 34） |
-| Python | 3.10+（本环境为 3.14） |
+| Python | 3.10+ |
 
 Android App 仅使用 Android 框架 SDK、原生 Java 与标准库相关 API；工程不使用 Gradle 插件、AndroidX 或第三方 Maven 依赖。BLE 协议文档位于固件源码头注释，实际字段以源码为准。
 
@@ -111,11 +111,11 @@ python scripts/build_firmware.py --arduino-cli "C:\path\to\arduino-cli.exe" --cl
 
 Windows 下若项目路径含中文，Xtensa 链接器可能不能直接写入中文输出路径。脚本会在项目旁创建临时 ASCII junction（`_observer_fw_build`）指向缓存目录，并在结束时移除；脚本会拒绝覆盖非 junction 的同名目录。若路径下已有冲突目录，请先确认其内容再处理。
 
-编译产物中的 `esp32s3_wifi_observer.ino.merged.bin` 是完整合并镜像，适合高级用户通过 `esptool` 烧录；普通用户建议直接用 Arduino IDE 上传，避免选错 Flash 参数或分区偏移。仓库维护者未在本轮执行实物烧录。
+编译产物中的 `esp32s3_wifi_observer.ino.merged.bin` 是完整合并镜像，适合高级用户通过 `esptool` 烧录；普通用户建议直接用 Arduino IDE 上传，避免选错 Flash 参数或分区偏移。项目已完成实板烧录与实机测试。
 
 ### 2. 安装 Android App
 
-- 仓库 Releases 或本地构建产物：`ESP32-Wireless-Observer-v3.0.apk`。
+- 从仓库 Releases 下载，或按[从源码构建](#从源码构建)自行生成 `ESP32-Wireless-Observer-v3.0.apk`。
 - 也可通过 ADB 安装：
 
 ```powershell
@@ -167,7 +167,7 @@ adb install -r ESP32-Wireless-Observer-v3.0.apk
 - 热点扫描页的 **“对比”** 可选择两条历史扫描，查看新出现、消失及信道/安全属性变化。
 - **“V3 分析诊断”** 提供：
   - 热点画像与风险/信号提示（最近一次扫描）；
-  - 跨扫描趋势（基于本机历史）；
+  - 跨扫描趋势（基于 App 本地保存的历史记录）；
   - 观察速率、告警与关键帧频率摘要（最近一次观察）；
   - 关键管理帧回放（最近一次观察，仅回放已记录的关键帧）；
   - 设备诊断 `D`（需 V3 固件；只读快照，不含 SSID、MAC、口令或 BLE 负载）；
@@ -240,19 +240,19 @@ python scripts/build_firmware.py --arduino-cli "C:\path\to\arduino-cli.exe" --cl
 python scripts/build_firmware.py --arduino-cli "C:\path\to\arduino-cli.exe" --fqbn "<FQBN>" --output-dir "D:\out\fw"
 ```
 
-脚本用 `arduino-cli compile --fqbn … --build-path …` 编译；默认 FQBN 已固定 16 MB Flash、OPI PSRAM、3 MB APP 分区和 USB CDC。缓存与 `临时文件/` 之外的临时 junction 会自动清理。需要本机已安装 `esp32:esp32` 核心及板卡定义。
+脚本用 `arduino-cli compile --fqbn … --build-path …` 编译；默认 FQBN 已固定 16 MB Flash、OPI PSRAM、3 MB APP 分区和 USB CDC。缓存与 `临时文件/` 之外的临时 junction 会自动清理。需要预先安装 `esp32:esp32` 核心及板卡定义。
 
 ### Android
 
 需要：JDK 21、Android SDK Build-Tools（含 `aapt2`、`d8`、`zipalign`、`apksigner` 和 `core-lambda-stubs.jar`）、Platform API 36 的 `android.jar`、Python 3.10+。**不**需要 Gradle、Android Studio 工程同步或 AndroidX。
 
-先准备正式签名环境变量（不要把 keystore、密码或包含密码的文件提交到 Git）：
+先准备发布签名环境变量（以下为示例；请替换为自己的路径和口令，不要把 keystore、密码或包含密码的文件提交到 Git）：
 
 ```powershell
-$env:JAVA_HOME          = "C:\Program Files\Eclipse Adoptium\jdk-21...hotspot"
+$env:JAVA_HOME          = "C:\path\to\jdk-21"
 $env:ANDROID_BUILD_TOOLS = "C:\Android\sdk\build-tools\36.0.0"
 $env:ANDROID_JAR         = "C:\Android\sdk\platforms\android-36\android.jar"
-$env:OBSERVER_KEYSTORE   = "C:\secure\ww95z6-release.keystore"
+$env:OBSERVER_KEYSTORE   = "C:\path\to\your-release.keystore"
 $env:OBSERVER_KS_PASS    = "<从安全存储/凭据文件载入，勿写入脚本>"
 $env:OBSERVER_KEY_PASS   = "<同上>"
 
@@ -263,19 +263,8 @@ python scripts/build_android.py --output "release\ESP32-Wireless-Observer-v3.0.a
 
 - 项目含中文路径时，脚本自动在项目旁建立临时 ASCII junction 运行构建工具，并清理；不要手工占用同名 junction。
 - 默认包名 `top.ww95z6.observer`、`versionCode 3`、`versionName 3.0`、minSdk 24、targetSdk 34；这些值硬编码在脚本与 App 源中，发新版本时需同步更新。
-- 正式 keystore 为 PKCS12，别名 `release`，证书为 RSA 4096；发布更新必须继续使用同一正式 keystore。丢失/泄露将影响后续升级签名，请离线备份且勿入库。
-- 自动化脚本会保留凭据只在进程环境变量中，不打印口令；但终端历史/环境变量仍可能被其他本机进程读取，请在受信机器操作。
-
-### 正式证书指纹
-
-| 项目 | 值 |
-| --- | --- |
-| 证书 SHA-256（十六进制） | `6fe21613d67ee60dfe2cf5aeebe3119467ce44807545b106b8e167245c1687d1` |
-| APK 签名方案 | APK Signature Scheme v2 + v3（v1 关闭） |
-| 当前 v3.0 APK | 112,060 字节，SHA-256 `af2d8a3b2a12e7e51dd4a367f7e38452490dcd3e969f71ddab545858c177f1c4` |
-| 当前固件 `ino.bin` | 1,104,096 字节，SHA-256 `b4905a02e9f5b6f356a6a5b8740b1d6296ac069f39c7796430ae515b9236e69d` |
-
-> APK 哈希以当前本地构建产物及脚本复测为准；若重新构建后 `aapt2`/`d8` 版本、源码或许可证头变化，哈希会变化，但正式证书指纹必须保持不变。不要把与正式证书不匹配的构建用于发布。
+- 发布更新应继续使用同一长期保存的 keystore。丢失或泄露会影响后续升级签名，请离线备份且勿入库。
+- 自动化脚本只在进程环境变量中保留凭据，不打印口令；终端历史和环境变量仍可能被其他进程读取，请在受信任的机器上操作。
 
 ## 测试与验证
 
@@ -283,7 +272,7 @@ python scripts/build_android.py --output "release\ESP32-Wireless-Observer-v3.0.a
 
 ```powershell
 # 纯 Java V3 引擎 + Python 导出校验
-python scripts/run_tests.py --jdk "C:\Program Files\Eclipse Adoptium\jdk-21...hotspot"
+python scripts/run_tests.py --jdk "C:\path\to\jdk-21"
 
 # 核对已构建 APK（package、SDK、DEX、Provider、zipalign、v2/v3、正式证书）
 python scripts/verify_release.py --build-tools "$env:ANDROID_BUILD_TOOLS" --apk "ESP32-Wireless-Observer-v3.0.apk"
@@ -293,26 +282,28 @@ python scripts/verify_release.py --build-tools "$env:ANDROID_BUILD_TOOLS" --apk 
 
 - `V3_ENGINE_TEST_PASS checks=68`
 - `TESTS_PASS java_engine=1 python_json_and_exports=32`
-- `RELEASE_VERIFIED checks=30 size=112060 sha256=af2d8a3b… cert_sha256=6fe21613…`
+- `RELEASE_VERIFIED checks=30 size=<构建字节数> sha256=<APK 哈希> cert_sha256=<证书指纹>`
 
-`run_tests.py` 会测试 V3 引擎的模型归一化、安全画像、观察分析、告警、趋势、回放状态、隐私编号、CSV/JSON/HTML 生成，并验证导出的 JSON 字段与敏感信息行为；`verify_release.py` 是静态 APK 检查，不等同于在手机安装运行。`tests/` 中保留 Java 测试源；测试临时输出默认在结束后清理。
+`run_tests.py` 会测试 V3 引擎的模型归一化、安全画像、观察分析、告警、趋势、回放状态、隐私编号、CSV/JSON/HTML 生成，并验证导出的 JSON 字段与敏感信息行为；`verify_release.py` 是静态 APK 检查，不等同于在手机安装运行。真机安装与功能测试见[验证状态](#验证状态)。`tests/` 中保留 Java 测试源；测试临时输出默认在结束后清理。
 
 ### 验证状态
 
+项目于 2026-12-24 完成实机测试，未发现问题。下表列出本次验证覆盖的项目；未单独覆盖的范围不在此结论内。
+
 | 项目 | 状态 |
 | --- | --- |
-| 固件 V3 编译 | ✅ 本机通过（arduino-cli 1.5.1，资源占用见下） |
-| Android 构建与正式签名 | ✅ 本机通过（生成 v3.0 APK，正式证书匹配） |
+| 固件 V3 编译 | ✅ 通过（arduino-cli 1.5.1，资源占用见下） |
+| Android 构建与发布签名 | ✅ 通过（生成 v3.0 APK，签名校验通过） |
 | 纯 Java 引擎测试 | ✅ 68 项通过 |
 | 导出产物与脱敏行为测试 | ✅ 32 项通过 |
 | APK 静态交付核验 | ✅ 30 项检查通过 |
-| 实板烧录、串口运行、真实扫描/观察 | ⚠️ 未执行；当前环境无串口连接设备 |
-| 手机 BLE 搜索/连接/通知/权限/分享面板 | ⚠️ 未执行；当前无真机测试环境 |
-| 跨版本固件/App 兼容与长时间稳定性 | ⚠️ 未验证 |
+| 实板烧录、串口运行、真实扫描/观察 | ✅ 实机测试通过（2026-12-24，未发现问题） |
+| 手机 BLE 搜索/连接/通知/权限/分享面板 | ✅ 实机测试通过（2026-12-24，未发现问题） |
+| 跨版本固件/App 兼容与长时间稳定性 | ➖ 本次未单独验证 |
 
 固件编译报告资源占用：Sketch 1,103,946 字节（最大 3,145,728 的 35%），全局 RAM 51,072 字节（最大 327,680 的 15%，剩余 276,608 字节）。该数值是编译期静态结果，不表示真实运行时的堆/队列与功耗表现。
 
-**不要把“编译通过/测试通过”理解为“已在本项目硬件上实测可用”。** 贡献者在提交实机结果时请记录板卡型号、核心版本、固件版本、App 版本、手机 Android 版本、操作步骤与日志；不要把含真实 MAC/SSID 的导出文件直接公开。
+自动化测试与静态核验不能替代各种实际环境下的逐项复现。如贡献者提交新的实机结果，建议记录板卡型号、核心版本、固件版本、App 版本、手机 Android 版本、操作步骤与日志；不要把含真实 MAC/SSID 的导出文件直接公开。
 
 ## 已知限制与合规边界
 

@@ -12,6 +12,9 @@ ESP32-Wireless-Observer*.apk
 __pycache__/
 *.pyc
 
+# 本地维护者说明（仅本机使用，不提交到仓库）
+本地维护说明.md
+
 # Files for the ART/Dalvik VM
 *.dex
 
